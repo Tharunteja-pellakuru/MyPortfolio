@@ -134,7 +134,11 @@ export default function Skills() {
         {/* Technical Skills - Auto scrolling */}
         <div className="overflow-x-auto md:overflow-x-hidden relative scrollbar-none">
           <div className="flex gap-6 animate-scroll md:flex-wrap md:justify-center">
-            {technicalSkills.map(renderSkill)}
+            {technicalSkills.map((skill, idx) => (
+              <React.Fragment key={`tech-${idx}`}>
+                {renderSkill(skill)}
+              </React.Fragment>
+            ))}
             {technicalSkills.map((skill, idx) => (
               <React.Fragment key={`dup-${idx}`}>
                 {renderSkill(skill)}
@@ -145,7 +149,11 @@ export default function Skills() {
 
         {/* Professional Skills */}
         <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {professionalSkills.map(renderSkill)}
+          {professionalSkills.map((skill, idx) => (
+            <React.Fragment key={`prof-${idx}`}>
+              {renderSkill(skill)}
+            </React.Fragment>
+          ))}
         </div>
       </div>
 

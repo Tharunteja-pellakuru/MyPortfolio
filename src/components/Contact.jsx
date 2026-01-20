@@ -1,12 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { motion } from "framer-motion";
+import emailjs from '@emailjs/browser';
 
 export default function Contact({ goBack }) {
+  const form = useRef();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     message: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -14,8 +17,31 @@ export default function Contact({ goBack }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert(`Thank you, ${formData.name}! Your message has been sent.`);
-    setFormData({ name: "", email: "", message: "" });
+    setIsSubmitting(true);
+
+    // Get EmailJS credentials from environment variables
+    const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+    const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+    const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+
+    // Debug: Log the values to verify they're loaded correctly
+    console.log('EmailJS Config:', {
+      SERVICE_ID,
+      TEMPLATE_ID,
+      PUBLIC_KEY: PUBLIC_KEY ? `${PUBLIC_KEY.substring(0, 5)}...` : 'undefined'
+    });
+
+    emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, form.current, PUBLIC_KEY)
+      .then((result) => {
+        console.log('Email sent successfully:', result.text);
+        alert(`Thank you, ${formData.name}! Your message has been sent successfully.`);
+        setFormData({ name: "", email: "", message: "" });
+        setIsSubmitting(false);
+      }, (error) => {
+        console.error('Email sending failed:', error.text);
+        alert('Oops! Something went wrong. Please try again later.');
+        setIsSubmitting(false);
+      });
   };
 
   return (
@@ -30,7 +56,7 @@ export default function Contact({ goBack }) {
           Contact Me 📩
         </motion.h2>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form ref={form} onSubmit={handleSubmit} className="flex flex-col gap-4">
           <input
             type="text"
             name="name"
@@ -60,10 +86,11 @@ export default function Contact({ goBack }) {
           ></textarea>
           <motion.button
             type="submit"
-            className="bg-[#FFD97D] text-[#001F3F] font-semibold py-3 px-6 rounded-full text-lg shadow-md hover:bg-yellow-400 transition-all duration-300"
-            whileHover={{ scale: 1.05 }}
+            disabled={isSubmitting}
+            className="bg-[#FFD97D] text-[#001F3F] font-semibold py-3 px-6 rounded-full text-lg shadow-md hover:bg-yellow-400 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            whileHover={{ scale: isSubmitting ? 1 : 1.05 }}
           >
-            Send Message
+            {isSubmitting ? 'Sending...' : 'Send Message'}
           </motion.button>
         </form>
 

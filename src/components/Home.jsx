@@ -3,7 +3,7 @@ import { siteData } from "../data";
 import { motion } from "framer-motion";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { SiGmail } from "react-icons/si";
-import Profile from "../assets/Profile.jpg";
+import Profile from "../assets/Profile.jpeg";
 
 export default function Home() {
   return (
